@@ -54,6 +54,15 @@
       "versions": [
         {
           "version": "0.9.1",
+          "buildVersion": "3.3",
+          "date": "2026-12-01T13:34:42Z",
+          "localizedDescription": "docs: complete Russian localization",
+          "downloadURL": "https://github.com/remmody/Aidoku/releases/download/v0.9.1-build.3/Aidoku.ipa",
+          "size": 14828180,
+          "minOSVersion": "15.0"
+        },
+        {
+          "version": "0.9.1",
           "buildVersion": "3.2",
           "date": "2026-10-05T08:02:48Z",
           "localizedDescription": "Update Russian translation, bump version to 0.9.1",
