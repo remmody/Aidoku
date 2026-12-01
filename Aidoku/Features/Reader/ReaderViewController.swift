@@ -335,6 +335,7 @@ class ReaderViewController: BaseObservingViewController {
         // reload pages when processors change
         addObserver(forName: "Reader.downsampleImages", using: reloadBlock)
         addObserver(forName: "Reader.upscaleImages", using: reloadBlock)
+        addObserver(forName: AppSettings.reader.upscaleQuality.key, using: reloadBlock)
         addObserver(forName: "Reader.cropBorders", using: reloadBlock)
         addObserver(forName: "Reader.liveText", using: reloadBlock)
         addObserver(forName: AppSettings.dictionary.overlayPadding.key, using: reloadBlock)
@@ -776,6 +777,10 @@ extension ReaderViewController {
             reader?.remove()
             pageController.delegate = self
             reader = pageController
+            // the reader's view isn't guaranteed to start at this view's size (e.g. on iPhone Duo, or when
+            // switching reading modes in split view), and autoresizing would keep any difference
+            pageController.view.frame = view.bounds
+            pageController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             add(child: pageController, below: descriptionButtonController.view)
         }
         reader?.readingMode = readingMode

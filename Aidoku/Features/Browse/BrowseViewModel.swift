@@ -130,8 +130,10 @@ class BrowseViewModel {
     func loadUpdates() {
         guard let appVersionString = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String else { return }
         let appVersion = SemanticVersion(appVersionString)
+        let installedSources = storedInstalledSources ?? installedSources
+        let pinnedSources = storedPinnedSources ?? pinnedSources
 
-        updatesSources = unfilteredExternalSources
+        let updates = unfilteredExternalSources
             .compactMap { info -> SourceInfo? in
                 // check version availability
                 if let minAppVersion = info.minAppVersion {
@@ -168,6 +170,12 @@ class BrowseViewModel {
                 }
                 return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
             }
+        if storedUpdatesSources != nil {
+            storedUpdatesSources = updates
+            search(query: query)
+        } else {
+            updatesSources = updates
+        }
     }
 
     // filter sources by search query
@@ -184,10 +192,18 @@ class BrowseViewModel {
                 let storedUpdatesSources = storedUpdatesSources,
                 let storedPinnedSources = storedPinnedSources,
                 let storedInstalledSources = storedInstalledSources
-            else { return }
-            updatesSources = storedUpdatesSources.filter { $0.name.lowercased().contains(query) }
-            pinnedSources = storedPinnedSources.filter { $0.name.lowercased().contains(query) }
-            installedSources = storedInstalledSources.filter { $0.name.lowercased().contains(query) }
+            else {
+                return
+            }
+            func searchFilter(_ info: SourceInfo) -> Bool {
+                let fields: [String] = [info.name.lowercased()]
+                    + info.altNames.map({ $0.lowercased() })
+                    + info.urls.map({ $0.lowercased() })
+                return fields.contains { $0.contains(query) }
+            }
+            updatesSources = storedUpdatesSources.filter(searchFilter)
+            pinnedSources = storedPinnedSources.filter(searchFilter)
+            installedSources = storedInstalledSources.filter(searchFilter)
         } else {
             // reset search, restore source arrays
             if let storedUpdatesSources = storedUpdatesSources {

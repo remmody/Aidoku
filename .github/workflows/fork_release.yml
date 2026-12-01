@@ -23,19 +23,9 @@ concurrency:
 jobs:
   build:
     if: github.repository != 'Aidoku/Aidoku'
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
-
-      - name: Set up Xcode
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: "26.6"
-
-      - name: Install Xcode platforms
-        run: |
-          xcrun simctl list > /dev/null # fixes next command sometimes failing
-          xcodebuild -downloadPlatform iOS
 
       - name: Compute build info
         id: info
