@@ -31,6 +31,9 @@ jobs:
         id: info
         run: |
           base_build=$(grep -m1 -E '^[[:space:]]*CURRENT_PROJECT_VERSION = ' Aidoku.xcodeproj/project.pbxproj | sed -E 's/.*= ([^;]+);/\1/')
+          if (( base_build < 3 )); then
+            base_build=3
+          fi
           build="${base_build}.${GITHUB_RUN_NUMBER}"
           echo "build=$build" >> "$GITHUB_OUTPUT"
           echo "sha_short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
